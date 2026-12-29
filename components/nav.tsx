@@ -56,12 +56,17 @@ export function Nav() {
   if (
     pathname === "/dashboard" ||
     pathname === "/transactions" ||
+    pathname === "/wallets" ||
     pathname === "/categories"
   ) {
     return <DashboardDock activePath={pathname} />;
   }
 
-  if (pathname === "/transactions/new" || /^\/transactions\/[^/]+\/edit$/.test(pathname)) {
+  if (
+    pathname === "/transactions/new" ||
+    /^\/transactions\/[^/]+\/edit$/.test(pathname) ||
+    /^\/wallets\/[^/]+\/edit$/.test(pathname)
+  ) {
     return null;
   }
 
