@@ -2,11 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
-  const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const isRegister = mode === "register";
@@ -20,13 +18,22 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     const email = String(form.get("email"));
     const password = String(form.get("password"));
 
-    const { error } = isRegister
-      ? await authClient.signUp.email({ name: String(form.get("name")), email, password })
-      : await authClient.signIn.email({ email, password });
+    try {
+      const { error } = isRegister
+        ? await authClient.signUp.email({ name: String(form.get("name")), email, password })
+        : await authClient.signIn.email({ email, password });
 
-    setLoading(false);
-    if (error) return setError(error.message ?? "Terjadi kesalahan");
-    router.push("/dashboard");
+      if (error) {
+        setError(error.message ?? "Terjadi kesalahan");
+        return;
+      }
+
+      window.location.replace("/dashboard");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Tidak dapat menghubungi server. Coba lagi.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   const input = "w-full rounded border p-2";
