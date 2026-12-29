@@ -71,7 +71,7 @@ export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto min-h-screen w-full max-w-[390px] bg-[#0f0f11] px-5 py-8 text-[#a0a0a8]">
+        <main className="mx-auto min-h-screen w-full max-w-97.5 bg-[#0f0f11] px-5 py-8 text-[#a0a0a8]">
           Memuat dashboard...
         </main>
       }

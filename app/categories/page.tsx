@@ -1,55 +1,72 @@
 import { Suspense } from "react";
-import { Field } from "@/components/field";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
-import { createCategory, deleteCategory } from "./actions";
+import { CategoriesView } from "@/components/categories-view";
 
-async function CategoryList() {
+const zero = BigInt(0);
+
+async function CategoriesContent() {
   const user = await requireUser();
-  const categories = await prisma.category.findMany({
-    where: { userId: user.id },
-    orderBy: [{ type: "asc" }, { name: "asc" }],
-  });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
+  const start = new Date(`${today.slice(0, 7)}-01`);
+  const end = new Date(start);
+  end.setUTCMonth(end.getUTCMonth() + 1);
 
-  if (categories.length === 0) return <p>Belum ada kategori.</p>;
+  const [categories, monthSums] = await Promise.all([
+    prisma.category.findMany({
+      where: { userId: user.id },
+      include: { _count: { select: { transactions: true } } },
+      orderBy: [{ type: "asc" }, { name: "asc" }],
+    }),
+    prisma.transaction.groupBy({
+      by: ["categoryId"],
+      where: {
+        userId: user.id,
+        categoryId: { not: null },
+        date: { gte: start, lt: end },
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  const spentMap = new Map<string, bigint>();
+  for (const row of monthSums) {
+    if (row.categoryId) {
+      spentMap.set(row.categoryId, row._sum.amount ?? zero);
+    }
+  }
+
+  const totalBudget = categories.reduce(
+    (sum, category) => (category.type === "EXPENSE" && category.budget ? sum + category.budget : sum),
+    zero,
+  );
 
   return (
-    <ul className="space-y-2">
-      {categories.map((c) => (
-        <li key={c.id} className="flex justify-between rounded border p-3">
-          <span>{c.name} ({c.type === "INCOME" ? "Pemasukan" : "Pengeluaran"})</span>
-          <form action={deleteCategory.bind(null, c.id)}>
-            <button className="text-red-500">Hapus</button>
-          </form>
-        </li>
-      ))}
-    </ul>
+    <CategoriesView
+      totalBudget={totalBudget.toString()}
+      categories={categories.map((category) => ({
+        id: category.id,
+        name: category.name,
+        type: category.type,
+        budget: category.budget ? category.budget.toString() : null,
+        icon: category.icon,
+        spent: (spentMap.get(category.id) ?? zero).toString(),
+        txCount: category._count.transactions,
+      }))}
+    />
   );
 }
 
 export default function CategoriesPage() {
-  const input = "w-full rounded border p-2";
-
   return (
-    <main className="mx-auto max-w-lg space-y-6 p-4">
-      <h1 className="text-2xl font-bold">Kategori</h1>
-
-      <form action={createCategory} className="space-y-4">
-        <Field label="Nama kategori" hint="Contoh: Makan, Transport, Gaji">
-          <input name="name" required className={input} />
-        </Field>
-        <Field label="Jenis" hint="Uang keluar atau uang masuk">
-          <select name="type" className={input}>
-            <option value="EXPENSE">Pengeluaran</option>
-            <option value="INCOME">Pemasukan</option>
-          </select>
-        </Field>
-        <button className="rounded bg-blue-600 px-4 py-2 text-white">Tambah</button>
-      </form>
-
-      <Suspense fallback={<p>Memuat...</p>}>
-        <CategoryList />
-      </Suspense>
-    </main>
+    <Suspense
+      fallback={
+        <main className="mx-auto min-h-screen w-full max-w-[390px] bg-[#0f0f11] px-5 py-8 text-[#a0a0a8]">
+          Memuat kategori...
+        </main>
+      }
+    >
+      <CategoriesContent />
+    </Suspense>
   );
 }

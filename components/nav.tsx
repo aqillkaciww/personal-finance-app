@@ -25,7 +25,13 @@ function NavigationIcon({ icon }: { icon: (typeof menu)[number]["icon"] }) {
         <path d="M3 9h18M16 14h2" />
       </>
     ),
-    categories: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
+    categories: (
+      <>
+        <path d="m12 4 3.5 6h-7z" />
+        <rect x="4.5" y="13.5" width="5.5" height="5.5" rx="1" />
+        <circle cx="16.8" cy="16.2" r="2.8" />
+      </>
+    ),
   };
 
   return (
@@ -47,7 +53,17 @@ function NavigationIcon({ icon }: { icon: (typeof menu)[number]["icon"] }) {
 export function Nav() {
   const pathname = usePathname();
 
-  if (pathname === "/dashboard") return <DashboardDock />;
+  if (
+    pathname === "/dashboard" ||
+    pathname === "/transactions" ||
+    pathname === "/categories"
+  ) {
+    return <DashboardDock activePath={pathname} />;
+  }
+
+  if (pathname === "/transactions/new" || /^\/transactions\/[^/]+\/edit$/.test(pathname)) {
+    return null;
+  }
 
   return (
     <nav aria-label="Navigasi utama" className="mx-auto flex max-w-lg justify-between border-b p-4">
@@ -60,14 +76,14 @@ export function Nav() {
   );
 }
 
-export function DashboardDock() {
+export function DashboardDock({ activePath = "/dashboard" }: { activePath?: string }) {
   return (
     <nav
       aria-label="Navigasi utama"
       className="fixed bottom-4 left-1/2 z-30 flex w-[calc(100%-32px)] max-w-[358px] -translate-x-1/2 items-center justify-between gap-1 rounded-full border border-white/[0.08] bg-[#141417]/95 p-1.5 shadow-lg backdrop-blur"
     >
       {menu.map((item) => {
-        const active = item.href === "/dashboard";
+        const active = item.href === activePath;
 
         return (
           <Link

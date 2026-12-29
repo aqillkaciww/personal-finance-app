@@ -46,6 +46,7 @@ export async function createTransaction(formData: FormData) {
 
   await prisma.transaction.create({ data: { ...data, userId: user.id } });
   revalidatePath("/transactions");
+  redirect("/transactions");
 }
 
 export async function updateTransaction(id: string, formData: FormData) {
@@ -62,4 +63,5 @@ export async function deleteTransaction(id: string) {
   const user = await requireUser();
   await prisma.transaction.deleteMany({ where: { id, userId: user.id } });
   revalidatePath("/transactions");
+  redirect("/transactions");
 }

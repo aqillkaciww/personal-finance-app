@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
-  --surface: #ffffff;
-  --ink: #1c1b1c;
-  --muted: #47464b;
-  --card: #f7f3f2;
-  --line: #c8c5cb;
-  --primary: #000000;
-  --on-primary: #ffffff;
-  --hero: #1b1b1e;
-  --hero-button: #ffffff;
-  --on-hero-button: #1c1b1c;
-  --income: #006e2d;
-  --expense: #ba1a1a;
+  color-scheme: dark;
+  --surface: #0f0f11;
+  --ink: #f4f4f6;
+  --muted: #a0a0a8;
+  --card: #1a1a1e;
+  --line: #2e2e34;
+  --primary: #f4f4f6;
+  --on-primary: #121214;
+  --hero: #1f1f24;
+  --hero-button: #2b2b31;
+  --on-hero-button: #f4f4f6;
+  --income: #62df7d;
+  --expense: #ffb4ab;
 }
 
 @media (prefers-color-scheme: dark) {

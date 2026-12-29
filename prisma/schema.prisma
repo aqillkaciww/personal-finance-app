@@ -53,6 +53,8 @@ model Category {
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   name         String
   type         CategoryType
+  budget       BigInt?
+  icon         String?
   transactions Transaction[]
 }
 
